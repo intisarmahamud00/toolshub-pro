@@ -1,0 +1,37 @@
+﻿<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>DOM Check</title></head>
+<body>
+<script>
+window.addEventListener('DOMContentLoaded', async () => {
+  const resp = await fetch('live-preview.html');
+  const html = await resp.text();
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+  
+  const modals = ['support-modal', 'notifications-modal', 'cart-modal', 'checkout-modal', 'auth-modal'];
+  const log = [];
+  modals.forEach(m => {
+    const el = doc.getElementById(m);
+    if (!el) {
+      log.push(m + ': MISSING');
+    } else {
+      let p = el.parentElement;
+      let path = [];
+      while (p) {
+        path.push(p.tagName + (p.id ? '#' + p.id : ''));
+        p = p.parentElement;
+      }
+      log.push(m + ' inside: ' + path.join(' < '));
+    }
+  });
+  
+  const out = document.createElement('pre');
+  out.id = 'result-pre';
+  out.textContent = log.join('\n');
+  document.body.appendChild(out);
+  document.title = 'VERIFY_COMPLETE';
+});
+</script>
+</body>
+</html>
